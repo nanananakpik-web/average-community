@@ -126,3 +126,5 @@ textarea{display:block;width:100%;margin-top:8px;padding:12px 20px;border:1px so
 .story{white-space:pre-line;margin-top:18px;font-size:19px}
 .adm .story{margin:4px 0;font-size:16px}
 .peek{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.feedtop .tabs{font-size:15px}
+.topics{padding-bottom:12px}

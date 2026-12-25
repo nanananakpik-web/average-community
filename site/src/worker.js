@@ -90,13 +90,13 @@ async function todayId(env) {
 }
 
 const viewQ = (q, uid) => ({
-  id: q.id, topic: q.topic, q: q.text, more: q.more, opt: [q.lo, q.hi], min: mins(q.at), by: q.name, op: !!q.op, own: q.uid === uid, stat: !!q.stat,
+  id: q.id, topic: q.topic, q: q.text, more: q.more, opt: [q.lo, q.hi], min: mins(q.at), last: q.last > q.at ? mins(q.last) : null, by: q.name, op: !!q.op, own: q.uid === uid, stat: !!q.stat,
   total: q.lo_n + q.hi_n, mine: q.mine, v: q.mine === null ? null : [q.lo_n, q.hi_n], talk: q.talk,   // 답하기 전에는 결과를 보내지 않음
 });
 const FEED = `SELECT q.*, v.pick mine, b.name bn, b.text bt FROM q LEFT JOIN vote v ON v.qid=q.id AND v.uid=?1
   LEFT JOIN c b ON b.id=(SELECT id FROM c WHERE qid=q.id AND parent IS NULL AND hidden=0 AND gone=0 ORDER BY l DESC, op, id DESC LIMIT 1)`;
 async function viewHome(env, uid) {
-  const read = () => all(env, `${FEED} WHERE q.hidden=0 AND q.at<=?2 ORDER BY q.at DESC, q.id DESC LIMIT 60`, uid, Date.now());
+  const read = () => all(env, `${FEED} WHERE q.hidden=0 AND q.last<=?2 AND q.at<=?2 ORDER BY q.last DESC, q.id DESC LIMIT 60`, uid, Date.now());
   let list = await read();
   if (!list.length && await plant(env)) list = await read();
   const today = await todayId(env);

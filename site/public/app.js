@@ -4,7 +4,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
 const R = window.DEMO ? '#' : '';   // 체험판은 주소를 #/q/1 모양으로 씀
 const TOPICS = ['돈','일','연애·결혼','생활'];
 
-let list = [], cur = null, admin = false, view = null, topic = '전체', sort = '공감순', replyTo = null, fresh = null, missing = '';
+let list = [], cur = null, admin = false, view = null, topic = '전체', feedSort = '방금 댓글 달린 순', sort = '공감순', replyTo = null, fresh = null, missing = '';
 
 async function call(path, data){
   if(window.DEMO) return window.DEMO(path, data);
@@ -57,6 +57,7 @@ function face(name, size = 44){
 const tabs = (items, now, key, label) => `<div class="tabs" role="group" aria-label="${label}">${items.map((x,i)=>`<button type="button" id="${key}${i}" data-${key}="${x}" aria-pressed="${x===now}">${x}</button>`).join('')}</div>`;
 function home(){
   const t = list.find(q => q.today), feed = list.filter(q => !q.today && (topic==='전체' || q.topic===topic));
+  if(feedSort==='새로 올라온 순') feed.sort((a,b) => a.min-b.min || b.id-a.id);   // 서버는 방금 댓글 달린 순으로 보냄
   return (t ? `<section class="hero" aria-label="오늘의 질문"><div class="w">
       <p class="soft">오늘의 질문</p>
       <h1><a href="${R}/q/${t.id}">${title(t)}</a></h1>
@@ -64,12 +65,13 @@ function home(){
       <p class="soft">${voted(t)}</p>
       <div class="talkin">${t.best ? face(t.best.n)+`<p>${esc(t.best.n)}: ${esc(t.best.t)}<br>` : '<p>'}<a href="${R}/q/${t.id}">${t.talk ? `댓글 ${t.talk}개 함께 보기` : '첫 댓글 남기기'}</a></p></div>
     </div></section>` : '') + `<section class="w" aria-label="지금 올라온 이야기">
-      <div class="feedtop"><h2>지금 올라온 이야기</h2>${tabs(['전체',...TOPICS], topic, 'topic', '주제')}</div>
+      <div class="feedtop"><h2>지금 올라온 이야기</h2>${tabs(['방금 댓글 달린 순','새로 올라온 순'], feedSort, 'feed', '순서')}</div>
+      <div class="topics">${tabs(['전체',...TOPICS], topic, 'topic', '주제')}</div>
       ${feed.map(q => `<article>${face(q.by)}<div>
         <p class="who"><b>${esc(q.by)}</b>${q.own?' (나)':''} ${ago(q.min)}</p>
         <h3><a href="${R}/q/${q.id}">${title(q)}</a></h3>
         ${q.more?`<p class="last peek">${esc(q.more)}</p>`:q.best?`<p class="last">${esc(q.best.n)}: ${esc(q.best.t)}</p>`:''}
-        <p class="soft" style="margin-top:8px">${q.total}명이 답함, 댓글 ${q.talk}개</p>
+        <p class="soft" style="margin-top:8px">${q.total}명이 답함, 댓글 ${q.talk}개${q.last===null?'':`, ${q.last<1?'방금':ago(q.last).replace(' 전',' 전에')} 댓글이 달렸어요`}</p>
       </div></article>`).join('') || '<p class="empty">이 주제에는 아직 질문이 없어요. 먼저 물어보세요.</p>'}
     </section>`;
 }
@@ -147,6 +149,7 @@ document.addEventListener('click', e => {
   const d = el.dataset;
   if('close' in d) return el.closest('dialog').close();
   if(d.topic){ topic = d.topic; return render(); }
+  if(d.feed){ feedSort = d.feed; return render(); }
   if(d.sort){ sort = d.sort; return render(); }
   if(d.reply || d.unreply){ replyTo = +d.reply || null; return render('say'); }
   if(d.vote) return act(async () => { const [id,pick] = d.vote.split(',').map(Number); await call('vote',{id,pick}); await load(); });

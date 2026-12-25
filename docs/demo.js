@@ -11,7 +11,8 @@ if(!d){
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 const fail = m => { throw Object.assign(new Error(m), {code:400}); };
 const need = id => d.q.find(q => q.id===id) || (() => { throw Object.assign(new Error('지워졌거나 없는 글이에요.'), {code:404}); })();
-const view = q => ({id:q.id, topic:q.topic, q:q.text, more:q.more, opt:[q.lo,q.hi], min:mins(q.at), by:q.name, op:q.op, own:!q.op, stat:q.stat,
+const last = q => Math.max(q.at, ...q.c.map(c => c.at));
+const view = q => ({last:last(q)>q.at?mins(last(q)):null, id:q.id, topic:q.topic, q:q.text, more:q.more, opt:[q.lo,q.hi], min:mins(q.at), by:q.name, op:q.op, own:!q.op, stat:q.stat,
   total:q.mine===null?0:1, mine:q.mine, v:q.mine===null?null:[+(q.mine===0),+(q.mine===1)], talk:q.c.length});
 const vc = (q,c) => ({id:c.id, n:c.name, op:c.op, own:!c.op, by:!c.op&&!q.op, p:c.op?null:q.mine, t:c.text, l:+c.on, on:c.on, m:mins(c.at), r:q.c.filter(r => r.parent===c.id).map(r => vc(q,r))});
 const nick = q => q.op ? names[q.id % names.length] : q.name;
@@ -31,7 +32,7 @@ const does = {
 };
 window.DEMO = async (path, data) => {
   if(data){ const o = does[path](data) || {}; save(); return o; }
-  if(path==='home') return {admin:false, list:d.q.map(q => { const b = q.c.find(c => !c.parent); return {...view(q), today:q.stat, best:b?{n:b.name,t:b.text}:null}; })};
+  if(path==='home') return {admin:false, list:[...d.q].sort((a,b) => last(b)-last(a)).map(q => { const b = q.c.find(c => !c.parent); return {...view(q), today:q.stat, best:b?{n:b.name,t:b.text}:null}; })};
   const q = need(+path.slice(2)); return {admin:false, q:{...view(q), c:q.c.filter(c => !c.parent).map(c => vc(q,c))}};
 };
 }
