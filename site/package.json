@@ -1,0 +1,11 @@
+{
+  "name": "average-community",
+  "private": true,
+  "scripts": {
+    "db": "wrangler d1 migrations apply DB --local",
+    "start": "wrangler d1 migrations apply DB --local && wrangler dev --port 3000"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

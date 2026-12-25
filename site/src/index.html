@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--head-->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16h28' stroke='%231d1d1f' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%230066cc'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="w"><a class="logo" href="/">평균일까</a><button class="fill" id="askOpen" type="button">물어보기</button></div></header>
+<main id="app"><noscript><p class="w">자바스크립트를 켜야 볼 수 있어요.</p></noscript></main>
+<div class="w"><p class="mock">가입 없이 쓰는 곳이라, 내가 쓴 글은 글을 쓴 이 브라우저에서만 지울 수 있어요. 별명은 글마다 새로 붙습니다.</p></div>
+<p id="toast" role="status"></p>
+
+<dialog id="ask" aria-labelledby="askTitle"><form class="ask" id="askForm">
+  <h2 id="askTitle">뭐가 평균인지 궁금하세요?</h2>
+  <input type="text" id="askText" aria-label="질문 한 줄" maxlength="60" autocomplete="off" required placeholder="33살인데 한 달 저축 80만 원, 평균인가요?">
+  <div><label for="askBase"><b>나눌 기준</b></label>
+    <input type="text" id="askBase" maxlength="16" autocomplete="off" required placeholder="80만 원">
+    <p class="soft" id="askSee">숫자를 기준으로 투표가 둘로 나뉘어요.</p></div>
+  <div><label for="askMore"><b>내 이야기</b> <span class="soft">안 써도 돼요</span></label>
+    <textarea id="askMore" maxlength="200" rows="3" placeholder="월세 내면서 모으는 중이에요. 다들 어떤지 궁금해요."></textarea></div>
+  <fieldset id="askTopics"><legend>주제</legend></fieldset>
+  <p class="soft">별명으로 올라가요. 이름이나 회사처럼 나를 알아볼 수 있는 내용은 빼주세요.</p>
+  <p class="err" id="askErr" role="alert"></p>
+  <div class="end"><button class="cancel" type="button" data-close>취소</button><button class="fill">올리기</button></div>
+</form></dialog>
+
+<dialog id="sure" class="sure" aria-labelledby="sureTitle">
+  <h2 id="sureTitle"></h2><p id="sureText"></p>
+  <div class="end"><button class="cancel" type="button" data-close>취소</button><button class="fill" type="button" id="sureYes"></button></div>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>

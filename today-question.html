@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘의 질문 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+/* DESIGN.md(Basecamp 분석) 규칙을 한글과 투표 화면에 맞게 조정한 값.
+   - 파랑은 누르는 버튼과 링크에만, 노랑 형광펜은 핵심 숫자에만
+   - 카드는 흰 종이 + 얇은 고리 + 옅은 그림자, 테두리 선은 댓글 사이에만 */
+:root{color-scheme:light;--ink:#29353c;--soft:#56616a;--blue:#2377d2;--mark:#ffdc74;--track:#f4f5f5;--line:#eaebec;
+--low:#9cc8ff;--mid:#cfbdff;--high:#ffab97;--tint:#d9e9ff;
+--sheet:inset 0 0 0 1px #0000000f,0 1px 1px -.5px #0000000a,0 3px 3px -1.5px #0000000a,0 6px 6px -3px #0000000a,0 12px 12px -6px #0000000a,0 24px 24px -12px #0000000a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--tint);color:var(--ink);font:17px/1.6 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;transition:background .3s}
+h1,h2,p,ul{margin:0}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+
+.page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);max-width:1240px;margin:auto;padding:0 clamp(18px,5vw,64px)}
+.stick{position:sticky;top:0;min-height:100vh;padding:32px 0;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.logo{font-size:22px;font-weight:700;line-height:1.2}
+.day{font-weight:600;margin-bottom:14px}
+h1{font-size:clamp(38px,4.7vw,64px);font-weight:700;line-height:1.24;letter-spacing:-.03em}
+mark{background:linear-gradient(transparent 20%,var(--mark) 20% 92%,transparent 92%);color:inherit;padding:0 .08em;white-space:nowrap}
+.lead{margin-top:20px;font-size:18px}
+.by{font-size:15px;color:var(--soft)}
+
+.answer{padding:32px 0 48px;display:flex;flex-direction:column;gap:20px;justify-content:center}
+.answer.voted{justify-content:flex-start}
+section{background:#fff;border-radius:14px;box-shadow:var(--sheet);padding:clamp(20px,2.6vw,32px)}
+h2{font-size:22px;font-weight:700;line-height:1.35;letter-spacing:-.02em;margin-bottom:16px}
+.opts{display:grid;gap:10px}
+.opt{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:76px;padding:0 20px;border:0;border-radius:9px;background:var(--track);overflow:hidden;text-align:left;font-size:20px;font-weight:600}
+.opt i{position:absolute;inset:0 auto 0 0;width:100%;background:var(--c);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.opt>span{position:relative}
+.opt:hover i{filter:brightness(.96)}
+.opt[aria-pressed=true]::after{content:"";position:absolute;inset:0;border:3px solid var(--ink);border-radius:9px;pointer-events:none}
+.mine{font-size:15px;font-weight:500;margin-left:8px}
+.pct{font-size:26px;font-weight:700}
+.hint{margin-top:14px;color:var(--soft);font-size:15px}
+
+.bars{display:grid;gap:14px}
+.bar p{display:flex;justify-content:space-between;gap:12px}
+.bar b{white-space:nowrap;font-weight:600}
+.bar div{height:16px;margin-top:4px;border-radius:3px;background:#d5dade}
+.bar.me div{background:var(--mark)}
+.note{margin-top:18px;color:var(--soft);font-size:15px}
+
+form{display:flex;gap:8px}
+input{flex:1;height:50px;padding:0 16px;border:0;border-radius:9px;background:var(--track);box-shadow:inset 0 0 0 1px #6d767b}
+input::placeholder{color:var(--soft)}
+.send{height:50px;padding:0 20px;border:0;border-radius:9px;background:var(--blue);color:#fff;font-weight:600;white-space:nowrap}
+ul{list-style:none;padding:0;margin-top:8px}
+li{padding:15px 0;border-bottom:1px solid var(--line)}
+li:last-child{border:0;padding-bottom:0}
+li small{display:block;font-size:14px;color:var(--soft)}
+li small::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--c)}
+
+.mock{padding-top:8px;font-size:15px}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.days button,.reset{min-width:44px;height:44px;padding:0 10px;border:0;border-radius:8px;background:var(--d,#fff);box-shadow:inset 0 0 0 1px #29353c40;font-size:15px}
+.days button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
+
+@media(max-width:760px){
+  .page{display:block}
+  .stick{position:static;min-height:0;padding:20px 0 4px;gap:28px}
+  .answer{padding-top:20px;gap:16px}
+  .opt{min-height:68px}
+}
+@media(prefers-reduced-motion:reduce){.opt i,body{transition:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="ask">
+    <div class="stick">
+      <p class="logo">평균일까</p>
+      <div>
+        <p class="day" id="day">오늘의 질문</p>
+        <h1>29살에 모은 돈 <mark>5천만 원</mark>, 평균일까?</h1>
+        <p class="lead">정답은 없어요. 느낌대로 하나만 눌러주세요.</p>
+      </div>
+      <p class="by">운영자 질문 · 로그인 없이 익명으로 참여</p>
+    </div>
+  </header>
+
+  <main class="answer" id="answer">
+    <section aria-labelledby="voteTitle">
+      <h2 id="voteTitle" aria-live="polite">어떻게 생각하세요?</h2>
+      <div class="opts" id="opts"></div>
+      <p class="hint" id="hint">투표하면 다른 사람들의 생각과 실제 통계가 열려요.</p>
+    </section>
+
+    <section id="stat" hidden>
+      <h2>통계로는 중간보다 조금 많고, 평균보다는 적어요</h2>
+      <div class="bars" id="bars"></div>
+      <p class="note">가구주가 29세 이하인 가구의 순자산(자산에서 빚을 뺀 금액) 기준이에요. 부모님과 함께 사는 사람은 따로 잡히지 않아서, 개인이 모은 돈과는 차이가 있을 수 있어요.<br>출처: 2026년 가계금융복지조사, <a href="https://weekly.khan.co.kr/article/202612032048001" target="_blank" rel="noopener">주간경향 분석</a></p>
+    </section>
+
+    <section id="talk" hidden>
+      <h2>왜 그렇게 생각하세요?</h2>
+      <form id="form">
+        <input id="text" maxlength="80" autocomplete="off" aria-label="한 줄 의견" placeholder="한 줄로 남겨주세요">
+        <button class="send">남기기</button>
+      </form>
+      <ul id="list"></ul>
+    </section>
+
+    <div class="mock">
+      <p>시안 확인용: 요일마다 바뀌는 배경색을 눌러보세요.</p>
+      <div class="days" id="days"></div>
+      <p id="sample" hidden>투표 수와 처음 댓글 3개는 예시예요. 통계는 실제 수치입니다.</p>
+      <button class="reset" id="reset" type="button" hidden>투표 전 화면으로</button>
+    </div>
+  </main>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const options = [
+  {name:'평균 이하', color:'var(--low)',  votes:41},
+  {name:'평균',      color:'var(--mid)',  votes:96},
+  {name:'평균 이상', color:'var(--high)', votes:63}
+];
+const stats = [ // 단위: 만 원
+  {name:'딱 중간인 가구 (중앙값)', value:4600, text:'4,600만 원'},
+  {name:'오늘의 질문', value:5000, text:'5,000만 원', me:true},
+  {name:'평균', value:8417, text:'8,417만 원'}
+];
+const samples = [
+  {pick:1, text:'취업 3~4년 차면 이 정도가 보통 아닐까요'},
+  {pick:2, text:'월세 내면서 5천이면 진짜 잘 모은 거예요'},
+  {pick:0, text:'주변은 다 1억 얘기해서 적은 줄 알았어요'}
+];
+const days = [ // 일요일부터
+  ['일','#ffdfe0'],['월','#d9e9ff'],['화','#ffe5d2'],['수','#d8f2e0'],['목','#eae0ff'],['금','#d2f0f3'],['토','#e9f3cb']
+];
+let picked = null, comments = [...samples];
+
+$('opts').innerHTML = options.map((o,i)=>
+  `<button class="opt" type="button" id="opt${i}" aria-pressed="false" style="--c:${o.color}"><i></i><span>${o.name}<span class="mine"></span></span><span class="pct"></span></button>`).join('');
+$('bars').innerHTML = stats.map(s=>
+  `<div class="bar${s.me?' me':''}"><p><span>${s.name}</span><b>${s.text}</b></p><div style="width:${s.value/8417*100}%"></div></div>`).join('');
+
+$('days').innerHTML = days.map(([n,c],i)=>`<button type="button" id="day${i}" style="--d:${c}" aria-label="${n}요일 배경">${n}</button>`).join('');
+function setDay(d){
+  document.body.style.setProperty('--tint', days[d][1]);
+  $('day').textContent = `${days[d][0]}요일, 오늘의 질문`;
+  days.forEach((x,i)=>$('day'+i).setAttribute('aria-pressed', i===d));
+}
+days.forEach((x,i)=>$('day'+i).addEventListener('click',()=>setDay(i)));
+setDay(new Date().getDay());
+
+function draw(){
+  const voted = picked !== null;
+  const counts = options.map((o,i)=>o.votes + (i===picked ? 1 : 0));
+  const total = counts.reduce((a,b)=>a+b,0);
+  const pct = counts.map(c=>Math.round(c/total*100));
+  pct[2] = 100 - pct[0] - pct[1];
+  options.forEach((o,i)=>{
+    const b = $('opt'+i);
+    b.setAttribute('aria-pressed', i===picked);
+    b.querySelector('i').style.width = voted ? pct[i]+'%' : '100%';
+    b.querySelector('.mine').textContent = i===picked ? '내 선택' : '';
+    b.querySelector('.pct').textContent = voted ? pct[i]+'%' : '';
+  });
+  const top = counts.indexOf(Math.max(...counts));
+  $('voteTitle').textContent = voted ? `사람들은 ‘${options[top].name}’을 가장 많이 골랐어요`.replace('이하’을','이하’를') : '어떻게 생각하세요?';
+  $('hint').textContent = voted ? `${total}명 참여 · 다른 답을 누르면 바꿀 수 있어요` : '투표하면 다른 사람들의 생각과 실제 통계가 열려요.';
+  for(const id of ['stat','talk','sample','reset']) $(id).hidden = !voted;
+  $('answer').classList.toggle('voted', voted);
+  $('list').replaceChildren(...comments.map(c=>{
+    const li = document.createElement('li'), who = document.createElement('small');
+    li.style.setProperty('--c', options[c.pick].color);
+    who.textContent = options[c.pick].name + (c.me ? ' · 나' : '');
+    li.append(who, c.text);
+    return li;
+  }));
+}
+options.forEach((o,i)=>$('opt'+i).addEventListener('click',()=>{picked=i;draw()}));
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const text = $('text').value.trim();
+  if(!text) return $('text').focus();
+  comments.unshift({pick:picked, text, me:true});
+  $('text').value = '';
+  draw();
+});
+$('reset').addEventListener('click',()=>{picked=null;comments=[...samples];draw();scrollTo(0,0)});
+draw();
+}
+</script>
+</body>
+</html>

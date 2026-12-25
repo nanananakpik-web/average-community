@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평균일까 커뮤니티 시안</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+/* 규칙 (DESIGN.md를 한글 커뮤니티에 맞게 조정)
+   - 파랑은 누를 수 있는 것과 내 선택에만. 두 번째 색은 쓰지 않음
+   - 카드, 그림자, 테두리 대신 여백과 얇은 선으로 나눔 */
+:root{color-scheme:light;--ink:#1d1d1f;--soft:#6e6e73;--blue:#0066cc;--pale:#f5f5f7;--line:#e0e0e0;--dot:#d2d2d7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 "Pretendard",-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.022em;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;transition:transform .15s}
+button:active{transform:scale(.96)}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:.2em}
+:focus-visible{outline:2px solid #0071e3;outline-offset:3px}
+.w{max-width:768px;margin:auto;padding-inline:24px}
+.soft{color:var(--soft);font-size:15px}
+
+header{position:sticky;top:0;z-index:5;background:#ffffffe0;backdrop-filter:saturate(1.8) blur(20px)}
+header .w{max-width:1080px;height:60px;display:flex;justify-content:space-between;align-items:center}
+.logo{color:inherit;font-size:20px;font-weight:700;line-height:44px}.logo:hover{text-decoration:none}
+.fill{min-height:44px;padding:0 20px;border-radius:99px;background:var(--blue);color:#fff}
+.fill:hover{background:#0058b0}
+
+.hero{padding-block:clamp(36px,6vw,72px) clamp(36px,5vw,56px)}
+.hero h1{font-size:clamp(38px,7vw,64px);line-height:1.18;font-weight:700;letter-spacing:-.05em;text-wrap:balance;margin:8px 0 0}
+h1 a,h3 a{color:inherit}
+nobr{white-space:nowrap}
+svg{display:block;flex:none}
+
+/* 선 투표: 동그라미 크기가 답한 비율 */
+.line{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:36px 0 12px}
+.line::before{content:"";position:absolute;left:12px;right:12px;top:31px;height:2px;background:var(--ink)}
+.line button{position:relative;display:grid;justify-items:center;grid-template-rows:64px auto;align-items:center;font-size:18px;font-weight:600}
+.line button:first-child{justify-items:start;text-align:left}
+.line button:last-child{justify-items:end;text-align:right}
+.line i{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:width .35s,height .35s,background .2s}
+@media(hover:hover){.line button:not(.me):hover i{background:var(--dot)}}
+.line .me i{background:var(--blue);border-color:var(--blue)}
+.line .me{color:var(--blue)}
+.line b{display:block;font-size:30px;font-weight:600;line-height:1.15;letter-spacing:-.04em}
+
+.talkin{display:flex;gap:14px;align-items:flex-start;margin-top:32px;font-size:19px}
+.talkin a{display:inline-block;line-height:44px;font-size:17px}
+
+.feedtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding-top:clamp(44px,6vw,72px);padding-bottom:12px}
+h2{font-size:28px;font-weight:700;letter-spacing:-.04em;line-height:1.3}
+.tabs{display:flex;margin-inline:-10px}
+.tabs button{min-height:44px;padding:0 10px;color:var(--soft)}
+.tabs [aria-pressed=true]{color:var(--ink);font-weight:600}
+article{display:flex;gap:16px;padding:26px 0;border-top:1px solid var(--line)}
+article>div{flex:1}
+h3{font-size:22px;font-weight:600;line-height:1.4;letter-spacing:-.035em;margin:2px 0 6px}
+.last{color:#424245}
+
+.thread{padding-top:20px;padding-bottom:150px}
+.back{display:inline-block;line-height:44px}
+.thread h1{font-size:clamp(32px,5.2vw,48px);line-height:1.22;font-weight:700;letter-spacing:-.045em;text-wrap:balance;margin:6px 0 0}
+details{margin-top:12px}
+summary{min-height:44px;line-height:1.5;padding:9px 0;color:var(--blue);cursor:pointer}
+.stat{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:16px;padding:10px 0 14px}
+.stat b{display:block;font-size:24px;font-weight:600;letter-spacing:-.04em}
+.talk{margin-top:48px}
+.th{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.c{display:flex;gap:14px;padding:22px 0 6px;border-top:1px solid var(--line)}
+.c>div{flex:1}
+.c.r{border:0;padding:8px 0 0;margin-left:58px}
+.who{font-size:15px;color:var(--soft)}.who b{color:var(--ink);font-weight:600}
+.txt{font-size:19px;line-height:1.5}
+.r .txt{font-size:17px}
+.acts{margin-left:-8px}
+.acts button{min-height:44px;padding:0 8px;font-size:15px;color:var(--soft)}
+.acts button:hover{color:var(--blue)}
+.acts [aria-pressed=true]{color:var(--blue);font-weight:600}
+.empty{padding:36px 0;border-top:1px solid var(--line);color:var(--soft)}
+
+.say{position:fixed;inset:auto 0 0;z-index:5;background:#ffffffe8;backdrop-filter:saturate(1.8) blur(20px);border-top:1px solid var(--line);padding:12px 0 max(12px,env(safe-area-inset-bottom))}
+.say .row{display:flex;gap:8px}
+.say input,.ask input[type=text]{flex:1;width:100%;height:50px;padding:0 20px;border:1px solid #86868b;border-radius:99px;background:#fff}
+::placeholder{color:var(--soft);opacity:1}
+.to{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--soft)}
+.to button{min-height:44px;color:var(--blue)}
+
+dialog{width:min(560px,calc(100vw - 32px));border:0;border-radius:18px;padding:32px;color:var(--ink)}
+dialog::backdrop{background:#0006}
+.ask{display:grid;gap:22px}
+.ask fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.ask legend{padding:0;margin-bottom:8px;font-weight:600}
+.pick{position:relative}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick span{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:var(--pale)}
+.pick input:checked+span{background:var(--ink);color:#fff}
+.pick input:focus-visible+span{outline:2px solid #0071e3;outline-offset:3px}
+.end{display:flex;justify-content:flex-end;gap:8px}
+.cancel{min-height:44px;padding:0 16px;color:var(--blue)}
+.mock{padding-block:32px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+.in-thread .mock{display:none}
+
+@media(max-width:600px){
+  .w{padding-inline:20px}
+  .line b{font-size:26px}
+  article,.c{gap:12px}
+  .c.r{margin-left:32px}
+  h3{font-size:20px}
+  .stat{gap:10px}.stat b{font-size:19px}
+  dialog{padding:24px 20px}
+}
+@media(prefers-reduced-motion:reduce){button,.line i{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="w"><a class="logo" href="#" data-go="">평균일까</a><button class="fill" id="askOpen" type="button">물어보기</button></div></header>
+<main id="app"></main>
+<div class="w"><p class="mock">시안이라 글, 별명, 투표 수, 댓글은 모두 예시예요. 새로고침하면 처음 상태로 돌아갑니다.</p></div>
+
+<dialog id="ask" aria-labelledby="askTitle"><form class="ask" id="askForm">
+  <h2 id="askTitle">뭐가 평균인지 궁금하세요?</h2>
+  <input type="text" id="askText" aria-label="질문 한 줄" maxlength="60" autocomplete="off" required placeholder="33살에 저축 월 80만 원, 평균인가요?">
+  <fieldset id="askTopics"><legend>주제</legend></fieldset>
+  <p class="soft">투표는 자동으로 붙고 별명으로 올라가요. 이름이나 회사처럼 나를 알아볼 수 있는 내용은 빼주세요.</p>
+  <div class="end"><button class="cancel" type="button" id="askClose">취소</button><button class="fill">올리기</button></div>
+</form></dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+const ME = '졸린 수달';
+const OPT = ['적은 편','보통','많은 편'];
+const TOPICS = ['돈','일','연애·결혼','생활'];
+
+// 댓글: [별명, 고른 답(0~2, 없으면 null), 내용, 공감 수, 몇 분 전, 답글들]
+const Q = [
+  {id:1, today:true, topic:'돈', by:'운영자', min:600, q:'29살에 모은 돈 5천만 원, 평균일까?', hot:'5천만 원', v:[41,96,63], stat:true, c:[
+    ['월세사는 곰',2,'월세 내면서 5천이면 진짜 잘 모은 거예요',31,240,[
+      ['부지런한 토끼',2,'인정. 저는 월세 내고 나면 남는 게 없어요',12,200],
+      ['월세사는 곰',2,'같이 힘내요 우리',8,190]]],
+    ['조용한 고래',0,'주변은 다 1억 얘기해서 적은 줄 알았어요',24,180,[
+      ['느긋한 거북',1,'1억 모은 사람만 말해서 그래요. 나머지는 조용합니다',37,170]]],
+    ['새벽 부엉이',1,'취업 3~4년 차면 이 정도가 보통 아닐까요',15,120,[]]]},
+  {id:2, topic:'생활', by:'혼자노는 여우', min:12, q:'32살, 연락하는 친구가 2명뿐인데 평균인가요?', hot:'2명', v:[28,57,9], c:[
+    ['느긋한 거북',1,'저도 둘이에요. 그 둘이면 충분하던데요',19,9,[
+      ['혼자노는 여우',null,'이 말 듣고 싶었나 봐요. 고마워요',11,7]]],
+    ['산책하는 오리',0,'서른 넘으니까 다들 결혼하고 사라졌어요…',14,8,[
+      ['새벽 부엉이',1,'청첩장 받을 때만 연락 오는 사이 말고요?',9,5]]]]},
+  {id:3, topic:'일', by:'지하철 두더지', min:35, q:'출퇴근 왕복 3시간, 평균인가요?', hot:'3시간', v:[4,38,102], c:[
+    ['커피든 다람쥐',2,'왕복 3시간이면 하루에 영화 한 편 반이에요',26,30,[
+      ['지하철 두더지',null,'덕분에 드라마는 다 봤습니다',17,26]]],
+    ['월세사는 곰',1,'경기도민은 이게 기본값이에요',22,21,[]]]},
+  {id:4, topic:'돈', by:'배고픈 너구리', min:58, q:'한 달 배달비 30만 원, 평균인가요?', hot:'30만 원', v:[11,49,71], c:[
+    ['부지런한 토끼',2,'앱 지우고 3일 버티다 다시 깔았어요',29,50,[
+      ['배고픈 너구리',null,'저는 하루요',21,44]]],
+    ['조용한 고래',1,'혼자 살면 재료 사서 버리는 돈이랑 비슷해요',13,33,[]]]},
+  {id:5, topic:'연애·결혼', by:'수줍은 펭귄', min:95, q:'서른하나에 연애 횟수 2번, 평균인가요?', hot:'2번', v:[52,81,6], c:[
+    ['산책하는 오리',1,'횟수보다 얼마나 오래 만났는지가 다르지 않나요',18,80,[
+      ['수줍은 펭귄',null,'합쳐서 7년이요',10,75],
+      ['산책하는 오리',1,'그럼 꽉 채우셨네요',16,70]]]]},
+  {id:6, topic:'일', by:'짐싸는 고슴도치', min:150, q:'4년 차에 이직 3번, 평균인가요?', hot:'3번', v:[3,44,88], c:[
+    ['커피든 다람쥐',2,'많긴 한데 연봉이 올랐으면 이긴 거예요',20,140,[]],
+    ['새벽 부엉이',1,'요즘은 한 회사 4년이 더 드물지 않아요?',12,118,[]]]},
+  {id:7, topic:'생활', by:'이불속 햄스터', min:210, q:'주말마다 11시간 자는데, 평균인가요?', hot:'11시간', v:[5,39,66], c:[
+    ['느긋한 거북',2,'부럽습니다. 저는 7시면 눈이 떠져요',11,190,[
+      ['이불속 햄스터',null,'그것도 부러워요',9,185]]]]}
+];
+let uid = 0;
+const comment = ([n,p,t,l,m,r=[]]) => ({id:++uid,n,p,t,l,m,r:r.map(comment)});
+Q.forEach(q => { q.c = q.c.map(comment); q.mine = null; });
+
+let view = null, topic = '전체', sort = '공감순', replyTo = null;
+
+const ago = m => m < 1 ? '방금' : m < 60 ? m+'분 전' : Math.floor(m/60)+'시간 전';
+const title = q => q.hot ? esc(q.q).replace(esc(q.hot), '<nobr>'+esc(q.hot)+'</nobr>') : esc(q.q);
+const talkCount = q => q.c.reduce((n,c) => n + 1 + c.r.length, 0);
+const best = q => [...q.c].sort((a,b) => b.l - a.l)[0];
+const voters = q => q.v[0]+q.v[1]+q.v[2] + (q.mine===null?0:1);
+function share(q){
+  const n = q.v.map((x,i) => x + (i===q.mine?1:0)), sum = n[0]+n[1]+n[2];
+  const p = n.map(x => Math.round(x/sum*100));
+  p[n.indexOf(Math.max(...n))] += 100-p[0]-p[1]-p[2];
+  return p;
+}
+function line(q){
+  const p = q.mine!==null && share(q);
+  return `<div class="line" role="group" aria-label="투표">${OPT.map((o,i)=>{ const s = p ? Math.round(14+Math.sqrt(p[i])*5) : 26;
+    return `<button type="button" id="v${q.id}-${i}" class="${i===q.mine?'me':''}" data-vote="${q.id},${i}" aria-pressed="${i===q.mine}"><i style="width:${s}px;height:${s}px"></i><span>${o}${p?`<b>${p[i]}%</b>`:''}</span></button>`; }).join('')}</div>`;
+}
+// 동물 얼굴: 별명에 맞춰 귀 모양과 색을 고름
+const EARS = {
+  bear:'<circle cx="12" cy="14" r="8"/><circle cx="38" cy="14" r="8"/>',
+  small:'<circle cx="8" cy="22" r="5"/><circle cx="42" cy="22" r="5"/>',
+  fox:'<path d="M6 25 9 3 25 14Z"/><path d="M44 25 41 3 25 14Z"/>',
+  rabbit:'<ellipse cx="17" cy="12" rx="5.5" ry="12"/><ellipse cx="33" cy="12" rx="5.5" ry="12"/>',
+  none:''
+};
+const PETS = {곰:['bear','#b98a63'],토끼:['rabbit','#f7c6d4'],여우:['fox','#ff9a52'],두더지:['small','#8d8a99'],너구리:['bear','#a5a29b'],다람쥐:['fox','#d99a5b'],부엉이:['fox','#c4a484'],햄스터:['bear','#ffd9a8'],수달:['small','#c49a76'],고슴도치:['small','#b7a08c'],고래:['none','#8fc0ea'],거북:['none','#9ccb8f'],오리:['none','#ffd75e'],펭귄:['none','#7f93ad'],운영자:['small','#ffd9a8']};
+function face(name, size = 44){
+  const [e,c] = PETS[name.split(' ').at(-1)] || ['small','#c49a76'];
+  return `<svg width="${size}" height="${size}" viewBox="0 0 50 50" aria-hidden="true"><g fill="${c}">${EARS[e]}<ellipse cx="25" cy="30" rx="20" ry="18"/></g><ellipse cx="25" cy="36" rx="9" ry="7" fill="#fff" opacity=".85"/><g fill="#26211e"><circle cx="16.5" cy="28" r="2.4"/><circle cx="33.5" cy="28" r="2.4"/><ellipse cx="25" cy="33" rx="3" ry="2.1"/></g><path d="M21 37.5q2 2.5 4 0q2 2.5 4 0" fill="none" stroke="#26211e" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+}
+
+function home(){
+  const t = Q.find(q => q.today), b = best(t);
+  const list = Q.filter(q => !q.today && (topic==='전체' || q.topic===topic));
+  return `<section class="hero" aria-label="오늘의 질문"><div class="w">
+      <p class="soft">오늘의 질문</p>
+      <h1><a href="#q${t.id}" data-go="${t.id}">${title(t)}</a></h1>
+      ${line(t)}
+      <p class="soft">${t.mine===null ? `${voters(t)}명이 답했어요. 하나를 누르면 어떻게 갈렸는지 보여요.` : `${voters(t)}명이 답했어요.`}</p>
+      <div class="talkin">${face(b.n)}<p>${esc(b.t)}<br><a href="#q${t.id}" data-go="${t.id}">댓글 ${talkCount(t)}개 함께 보기</a></p></div>
+    </div></section>
+    <section class="w" aria-label="지금 올라온 이야기">
+      <div class="feedtop"><h2>지금 올라온 이야기</h2><div class="tabs" role="group" aria-label="주제">${['전체',...TOPICS].map((x,i)=>`<button type="button" id="t${i}" data-topic="${x}" aria-pressed="${x===topic}">${x}</button>`).join('')}</div></div>
+      ${list.map(q => { const b = best(q); return `<article>${face(q.by)}<div>
+        <p class="who"><b>${esc(q.by)}</b> ${ago(q.min)}</p>
+        <h3><a href="#q${q.id}" data-go="${q.id}">${title(q)}</a></h3>
+        ${b?`<p class="last">${esc(b.n)}: ${esc(b.t)}</p>`:''}
+        <p class="soft" style="margin-top:8px">${voters(q)}명 투표, 댓글 ${talkCount(q)}개</p>
+      </div></article>`; }).join('')}
+    </section>`;
+}
+const STAT = `<details id="stat"><summary>실제 통계로는 중간보다 조금 많고, 평균보다는 적어요</summary>
+  <div class="stat"><p><span class="soft">딱 중간인 가구</span><b>4,600만 원</b></p><p><span class="soft">오늘의 질문</span><b>5,000만 원</b></p><p><span class="soft">평균</span><b>8,417만 원</b></p></div>
+  <p class="soft">가구주가 29세 이하인 가구의 순자산 기준이라, 개인이 모은 돈과는 차이가 있을 수 있어요. 출처: 2026년 가계금융복지조사, <a href="https://weekly.khan.co.kr/article/202612032048001" target="_blank" rel="noopener">주간경향 분석</a></p></details>`;
+
+const row = (c, q, parent, reply) => `<div class="c${reply?' r':''}">${face(c.n, reply?34:44)}<div>
+  <p class="who"><b>${esc(c.n)}</b>${c.n===ME?' (나)':c.n===q.by?' (글쓴이)':''}${c.p===null?'':', '+OPT[c.p]}, ${ago(c.m)}</p>
+  <p class="txt">${esc(c.t)}</p>
+  <div class="acts"><button type="button" id="l${c.id}" data-like="${c.id}" aria-pressed="${!!c.on}">공감 ${c.l+(c.on?1:0)}</button><button type="button" id="r${c.id}" data-reply="${parent}">답글</button></div></div></div>`;
+
+function thread(q){
+  const list = [...q.c].sort((a,b) => sort==='최신순' ? a.m-b.m || b.id-a.id : (b.n===ME&&b.m===0)-(a.n===ME&&a.m===0) || b.l-a.l);
+  const to = q.c.find(c => c.id===replyTo);
+  return `<div class="w thread">
+    <a class="back" href="#" data-go="">‹ 이야기 목록</a>
+    <h1>${title(q)}</h1>
+    ${line(q)}
+    <p class="soft" style="margin-top:12px">${esc(q.by)}, ${ago(q.min)}. ${voters(q)}명이 답했어요.</p>
+    ${q.stat && q.mine!==null ? STAT : ''}
+    <section class="talk" aria-label="대화">
+      <div class="th"><h2>대화 ${talkCount(q)}</h2><div class="tabs" role="group" aria-label="정렬">${['공감순','최신순'].map((s,i)=>`<button type="button" id="s${i}" data-sort="${s}" aria-pressed="${s===sort}">${s}</button>`).join('')}</div></div>
+      ${list.length ? `<ul>${list.map(c=>`<li>${row(c,q,c.id)}${c.r.map(r=>row(r,q,c.id,true)).join('')}</li>`).join('')}</ul>` : `<p class="empty">아직 조용해요. 첫 한마디를 남겨보세요.</p>`}
+    </section></div>
+    <form class="say" id="sayForm"><div class="w">
+      ${to?`<p class="to">${esc(to.n)}에게 답글 쓰는 중<button type="button" data-unreply="1">취소</button></p>`:''}
+      <div class="row"><input id="say" maxlength="200" autocomplete="off" aria-label="${to?'답글':'댓글'}" placeholder="편하게 한마디 해주세요"><button class="fill">남기기</button></div></div></form>`;
+}
+function render(focus){
+  const text = $('say')?.value, open = $('stat')?.open, at = focus || document.activeElement?.id;
+  const q = Q.find(q => q.id===view);
+  $('app').innerHTML = q ? thread(q) : home();
+  document.body.classList.toggle('in-thread', !!q);
+  if(text && $('say')) $('say').value = text;
+  if(open && $('stat')) $('stat').open = true;
+  if(at && $(at)) $(at).focus({preventScroll:true});
+}
+function go(id, push = true){
+  view = id; replyTo = null;
+  if($('say')) $('say').value = '';
+  if(push) try { history.pushState(null, '', id ? '#q'+id : '#'); } catch {}
+  render(); scrollTo(0,0);
+}
+const fromHash = () => { const n = +location.hash.slice(2); return Q.some(q => q.id===n) ? n : null; };
+addEventListener('popstate', () => go(fromHash(), false));
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-go],[data-vote],[data-topic],[data-sort],[data-like],[data-reply],[data-unreply]');
+  if(!el) return;
+  const d = el.dataset;
+  if('go' in d){ if(e.ctrlKey||e.metaKey) return; e.preventDefault(); return go(+d.go || null); }
+  if(d.vote){ const [id,i] = d.vote.split(',').map(Number); Q.find(q => q.id===id).mine = i; }
+  if(d.topic) topic = d.topic;
+  if(d.sort) sort = d.sort;
+  if(d.like) for(const c of Q.flatMap(q => q.c.flatMap(c => [c,...c.r]))) if(c.id === +d.like) c.on = !c.on;
+  if(d.reply || d.unreply){ replyTo = +d.reply || null; return render('say'); }
+  render();
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if(e.target.id === 'askForm'){
+    const text = $('askText').value.trim();
+    if(!text) return $('askText').focus();
+    const nums = text.match(/\d[\d,.]*\s?[천백만억]*\s?(?:원|명|번|시간|개월|개|년|살|잔|kg|cm|%)?/g);
+    const q = {id:Math.max(...Q.map(q=>q.id))+1, topic:new FormData(e.target).get('topic'), by:ME, min:0, q:text, hot:nums?.at(-1).trim(), v:[0,0,0], c:[], mine:null};
+    Q.splice(1,0,q); e.target.reset(); $('ask').close(); topic = '전체';
+    return go(q.id);
+  }
+  const text = $('say').value.trim(), q = Q.find(q => q.id===view);
+  if(!text) return $('say').focus();
+  const c = {id:++uid, n:ME, p:q.mine, t:text, l:0, m:0, r:[]};
+  if(replyTo) q.c.find(c => c.id===replyTo).r.push(c); else q.c.unshift(c);
+  replyTo = null; $('say').value = '';
+  render();
+  $('l'+c.id).closest('.c').scrollIntoView({block:'center'});
+});
+$('askTopics').insertAdjacentHTML('beforeend', TOPICS.map((t,i)=>`<label class="pick"><input type="radio" name="topic" value="${t}"${i?'':' checked'}><span>${t}</span></label>`).join(''));
+$('askOpen').addEventListener('click', () => $('ask').showModal());
+$('askClose').addEventListener('click', () => $('ask').close());
+view = fromHash();
+render();
+}
+</script>
+</body>
+</html>
