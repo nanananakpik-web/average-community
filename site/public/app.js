@@ -1,11 +1,13 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+const R = window.DEMO ? '#' : '';   // 체험판은 주소를 #/q/1 모양으로 씀
 const TOPICS = ['돈','일','연애·결혼','생활'];
 
 let list = [], cur = null, admin = false, view = null, topic = '전체', sort = '공감순', replyTo = null, fresh = null, missing = '';
 
 async function call(path, data){
+  if(window.DEMO) return window.DEMO(path, data);
   let r, o;
   try {
     r = await fetch('/api/'+path, data && {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
@@ -57,15 +59,15 @@ function home(){
   const t = list.find(q => q.today), feed = list.filter(q => !q.today && (topic==='전체' || q.topic===topic));
   return (t ? `<section class="hero" aria-label="오늘의 질문"><div class="w">
       <p class="soft">오늘의 질문</p>
-      <h1><a href="/q/${t.id}">${title(t)}</a></h1>
+      <h1><a href="${R}/q/${t.id}">${title(t)}</a></h1>
       ${line(t)}
       <p class="soft">${voted(t)}</p>
-      <div class="talkin">${t.best ? face(t.best.n)+`<p>${esc(t.best.n)}: ${esc(t.best.t)}<br>` : '<p>'}<a href="/q/${t.id}">${t.talk ? `댓글 ${t.talk}개 함께 보기` : '첫 댓글 남기기'}</a></p></div>
+      <div class="talkin">${t.best ? face(t.best.n)+`<p>${esc(t.best.n)}: ${esc(t.best.t)}<br>` : '<p>'}<a href="${R}/q/${t.id}">${t.talk ? `댓글 ${t.talk}개 함께 보기` : '첫 댓글 남기기'}</a></p></div>
     </div></section>` : '') + `<section class="w" aria-label="지금 올라온 이야기">
       <div class="feedtop"><h2>지금 올라온 이야기</h2>${tabs(['전체',...TOPICS], topic, 'topic', '주제')}</div>
       ${feed.map(q => `<article>${face(q.by)}<div>
         <p class="who"><b>${esc(q.by)}</b>${q.own?' (나)':''} ${ago(q.min)}</p>
-        <h3><a href="/q/${q.id}">${title(q)}</a></h3>
+        <h3><a href="${R}/q/${q.id}">${title(q)}</a></h3>
         ${q.more?`<p class="last peek">${esc(q.more)}</p>`:q.best?`<p class="last">${esc(q.best.n)}: ${esc(q.best.t)}</p>`:''}
         <p class="soft" style="margin-top:8px">${q.total}명이 답함, 댓글 ${q.talk}개</p>
       </div></article>`).join('') || '<p class="empty">이 주제에는 아직 질문이 없어요. 먼저 물어보세요.</p>'}
@@ -86,7 +88,7 @@ function thread(q){
   const cs = [...q.c].sort((a,b) => sort==='최신순' ? b.id-a.id : (b.id===fresh)-(a.id===fresh) || b.l-a.l || b.id-a.id);
   const to = q.c.find(c => c.id===replyTo);
   return `<div class="w thread">
-    <a class="back" href="/">‹ 이야기 목록</a>
+    <a class="back" href="${R}/">‹ 이야기 목록</a>
     <h1>${title(q)}</h1>
     ${q.more ? `<p class="story">${esc(q.more)}</p>` : ''}
     ${line(q)}
@@ -104,7 +106,7 @@ function thread(q){
 }
 function render(focus){
   const text = $('say')?.value, open = $('stat')?.open, at = focus || document.activeElement?.id;
-  $('app').innerHTML = missing ? `<div class="w thread"><a class="back" href="/">‹ 이야기 목록</a><p class="empty">${esc(missing)}</p></div>` : view ? cur ? thread(cur) : '' : home();
+  $('app').innerHTML = missing ? `<div class="w thread"><a class="back" href="${R}/">‹ 이야기 목록</a><p class="empty">${esc(missing)}</p></div>` : view ? cur ? thread(cur) : '' : home();
   document.body.classList.toggle('in-thread', !!view);
   document.title = cur ? cur.q+' | 평균일까' : '평균일까';
   if(text && $('say')) $('say').value = text;
@@ -124,7 +126,7 @@ async function load(focus){
   }
   render(focus);
 }
-const fromUrl = () => +(location.pathname.match(/^\/q\/(\d+)$/)?.[1] || 0) || null;
+const fromUrl = () => +((R ? location.hash.slice(1) : location.pathname).match(/^\/q\/(\d+)$/)?.[1] || 0) || null;
 async function go(path, push = true){
   if(push) history.pushState(null, '', path);
   view = fromUrl(); cur = null; replyTo = fresh = null; missing = '';
@@ -139,7 +141,7 @@ async function act(fn){
   try { await fn(); } catch(e) { toast(e.message); } finally { busy = false; }
 }
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[href^="/"]');
+  const a = e.target.closest(`a[href^="${R}/"]`);
   if(a && !(e.ctrlKey||e.metaKey||e.shiftKey)){ e.preventDefault(); return go(a.getAttribute('href')); }
   const el = e.target.closest('button'); if(!el) return;
   const d = el.dataset;
@@ -152,7 +154,7 @@ document.addEventListener('click', e => {
   if(d.rep){ const [kind,id] = d.rep.split(',');
     return sure('이 글을 신고할까요?', '욕설, 비하, 광고, 개인정보가 있으면 신고해주세요. 운영자가 확인합니다.', '신고하기', () => act(async () => { await call('report',{kind,id:+id}); toast('신고했어요. 확인할게요.'); await load(); })); }
   if(d.del){ const [kind,id] = d.del.split(',');
-    return sure(kind==='q'?'질문을 지울까요?':'댓글을 지울까요?', kind==='q'?'투표와 댓글도 모두 사라지고 되돌릴 수 없어요.':'지우면 되돌릴 수 없어요.', '지우기', () => act(async () => { await call('remove',{kind,id:+id}); toast('지웠어요.'); if(kind==='q') await go('/'); else { if(replyTo===+id) replyTo = null; await load(); } })); }
+    return sure(kind==='q'?'질문을 지울까요?':'댓글을 지울까요?', kind==='q'?'투표와 댓글도 모두 사라지고 되돌릴 수 없어요.':'지우면 되돌릴 수 없어요.', '지우기', () => act(async () => { await call('remove',{kind,id:+id}); toast('지웠어요.'); if(kind==='q') await go(R+'/'); else { if(replyTo===+id) replyTo = null; await load(); } })); }
 });
 document.addEventListener('submit', e => {
   e.preventDefault();
@@ -160,7 +162,7 @@ document.addEventListener('submit', e => {
     $('askErr').textContent = '';
     try {
       const {id} = await call('ask', {text:$('askText').value, topic:new FormData(e.target).get('topic'), base:$('askBase').value, more:$('askMore').value});
-      e.target.reset(); typed = false; preview(); $('ask').close(); topic = '전체'; await go('/q/'+id);
+      e.target.reset(); typed = false; preview(); $('ask').close(); topic = '전체'; await go(R+'/q/'+id);
     } catch(x) { $('askErr').textContent = x.message; }
   });
   const text = $('say').value.trim();

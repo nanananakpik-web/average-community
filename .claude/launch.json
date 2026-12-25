@@ -1,6 +1,29 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "site", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "site", "start"], "port": 3000 }
+    {
+      "name": "site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "site",
+        "start"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "demo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "3200",
+        "--bind",
+        "127.0.0.1",
+        "-d",
+        "docs"
+      ],
+      "port": 3200
+    }
   ]
 }
